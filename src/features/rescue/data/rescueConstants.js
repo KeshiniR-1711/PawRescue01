@@ -55,6 +55,22 @@ export const TEXT_LIMITS = {
 export const LOCATION_MODES = {
   MANUAL: 'manual',
   GPS: 'gps',
+  MAP: 'map',
+};
+
+export const DEFAULT_MAP_VIEWPORT = {
+  latitude: 0,
+  longitude: 0,
+  zoom: 2,
+  focusedZoom: 15,
+  label: 'Default demonstration viewport (0.0000, 0.0000)',
+};
+
+export const OSM_TILE_CONFIG = {
+  url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  attribution:
+    '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+  maxZoom: 19,
 };
 
 export const GPS_CAPTURE_OPTIONS = {
@@ -83,7 +99,7 @@ export const HOW_IT_WORKS_STEPS = [
     step: '02',
     title: 'Attach Photos & Location',
     description:
-      'Add up to 3 clear photos (previewed locally only) and provide location manually or via GPS capture.',
+      'Add up to 3 clear photos (previewed locally only) and report the animal location via GPS, interactive map, or manual entry.',
   },
   {
     step: '03',

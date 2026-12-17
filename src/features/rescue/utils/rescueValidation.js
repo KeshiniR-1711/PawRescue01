@@ -43,6 +43,16 @@ export function isValidIsoTimestamp(value) {
   return typeof value === 'string' && value.trim().length > 0 && !Number.isNaN(Date.parse(value));
 }
 
+export function isValidGpsReading(reading) {
+  if (!reading || typeof reading !== 'object') return false;
+  return (
+    isValidLatitude(reading.latitude) &&
+    isValidLongitude(reading.longitude) &&
+    isValidAccuracy(reading.accuracyMeters) &&
+    isValidIsoTimestamp(reading.capturedAt)
+  );
+}
+
 /**
  * Validates a single selected image file against format and size constraints.
  * @param {File} file
@@ -156,29 +166,62 @@ export function validateRescueForm(values) {
   } else if (locationMode === LOCATION_MODES.GPS) {
     if (!isValidLatitude(location.latitude) || !isValidLongitude(location.longitude)) {
       errors.gpsCoordinates =
-        'Please capture valid GPS coordinates or switch to manual location entry.';
+        'Please capture valid GPS coordinates or choose another location method.';
     } else if (!isValidAccuracy(location.accuracyMeters)) {
       errors.gpsCoordinates =
         'Captured GPS accuracy must be a valid non-negative number.';
     } else if (!isValidIsoTimestamp(location.capturedAt)) {
       errors.gpsCoordinates =
         'Captured GPS timestamp is invalid. Please capture location again.';
+    } else if (
+      !isValidGpsReading(location.gpsReading) ||
+      location.gpsReading.latitude !== location.latitude ||
+      location.gpsReading.longitude !== location.longitude ||
+      (location.gpsReading.accuracyMeters ?? null) !== (location.accuracyMeters ?? null) ||
+      location.gpsReading.capturedAt !== location.capturedAt
+    ) {
+      errors.gpsCoordinates =
+        'GPS coordinates must match the captured browser GPS reading.';
     }
 
     if (!location.animalLocationConfirmed) {
       errors.animalLocationConfirmed =
         "Please confirm that the captured GPS coordinates represent the animal's location.";
     }
+  } else if (locationMode === LOCATION_MODES.MAP) {
+    if (!isValidLatitude(location.latitude) || !isValidLongitude(location.longitude)) {
+      errors.mapCoordinates =
+        'Please select a valid animal location on the map or enter valid coordinates.';
+    } else if (location.accuracyMeters !== null && location.accuracyMeters !== undefined) {
+      errors.mapCoordinates =
+        'Manually selected map coordinates must not carry a GPS accuracy estimate.';
+    } else if (location.capturedAt !== null && location.capturedAt !== undefined) {
+      errors.mapCoordinates =
+        'Manually selected map coordinates must not carry a GPS capture timestamp.';
+    }
+
+    if (location.gpsReading !== null && location.gpsReading !== undefined) {
+      if (!isValidGpsReading(location.gpsReading)) {
+        errors.mapCoordinates = 'Stored GPS reference reading is invalid.';
+      }
+    }
+
+    if (!location.animalLocationConfirmed) {
+      errors.animalLocationConfirmed =
+        "Please confirm that the selected map coordinates represent the animal's location.";
+    }
   } else {
-    const hasStaleGpsData = [
+    const hasStaleCoordinateData = [
       location.latitude,
       location.longitude,
       location.accuracyMeters,
       location.capturedAt,
+      location.gpsReading,
     ].some((val) => val !== null && val !== undefined);
 
-    if (hasStaleGpsData) {
-      errors.gpsCoordinates = 'Manual location mode must not retain GPS coordinate data.';
+    if (hasStaleCoordinateData) {
+      errors.gpsCoordinates =
+        'Manual location mode must not retain GPS or map coordinate data.';
     }
 
     if (!locality) {

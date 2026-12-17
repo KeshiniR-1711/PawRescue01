@@ -35,9 +35,15 @@ export default function RescueConfirmation({
 
   const location = submission.location || {};
   const isGpsLocation = location.mode === LOCATION_MODES.GPS;
+  const isMapLocation = location.mode === LOCATION_MODES.MAP;
   const hasManualNotes = Boolean(
     location.address || location.locality || location.city || location.landmark,
   );
+  const locationMethodLabel = isGpsLocation
+    ? 'GPS-assisted location'
+    : isMapLocation
+      ? 'Map-selected location'
+      : 'Manual location';
 
   return (
     <div className="mx-auto max-w-2xl rounded-2xl border border-sage/30 bg-white p-6 shadow-sm sm:p-10">
@@ -110,9 +116,7 @@ export default function RescueConfirmation({
           <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
             Location Reporting Method
           </dt>
-          <dd className="mt-1 font-semibold text-ink">
-            {isGpsLocation ? 'GPS-assisted location' : 'Manual location'}
-          </dd>
+          <dd className="mt-1 font-semibold text-ink">{locationMethodLabel}</dd>
         </div>
 
         {isGpsLocation ? (
@@ -135,6 +139,27 @@ export default function RescueConfirmation({
                 {typeof location.accuracyMeters === 'number'
                   ? `±${location.accuracyMeters} m`
                   : 'Unavailable'}
+              </dd>
+            </div>
+            {hasManualNotes && (
+              <div className="sm:col-span-2">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  Additional Address Notes
+                </dt>
+                <dd className="mt-1 text-ink">{buildManualLocationSummary(location)}</dd>
+              </div>
+            )}
+          </>
+        ) : isMapLocation ? (
+          <>
+            <div className="sm:col-span-2">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
+                Selected Animal Coordinates
+              </dt>
+              <dd className="mt-1 font-mono text-xs font-bold text-pine">
+                {typeof location.latitude === 'number' && typeof location.longitude === 'number'
+                  ? `${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}`
+                  : 'Not available'}
               </dd>
             </div>
             {hasManualNotes && (

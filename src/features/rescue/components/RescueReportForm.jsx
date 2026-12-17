@@ -24,6 +24,7 @@ function createInitialFormState() {
       longitude: null,
       accuracyMeters: null,
       capturedAt: null,
+      gpsReading: null,
       locality: '',
       address: '',
       landmark: '',
@@ -93,22 +94,68 @@ export default function RescueReportForm({ onSubmitted, onBackToRescue }) {
           longitude: null,
           accuracyMeters: null,
           capturedAt: null,
+          gpsReading: null,
           animalLocationConfirmed: false,
         },
       }));
-      clearFieldErrors(['gpsCoordinates', 'animalLocationConfirmed', 'locationMode']);
+      clearFieldErrors([
+        'gpsCoordinates',
+        'mapCoordinates',
+        'animalLocationConfirmed',
+        'locationMode',
+      ]);
       return;
     }
 
-    setFormValues((prev) => ({
-      ...prev,
-      location: {
-        ...prev.location,
-        mode: LOCATION_MODES.GPS,
-        animalLocationConfirmed: false,
-      },
-    }));
-    clearFieldErrors(['locality', 'address', 'city', 'locationMode']);
+    if (nextMode === LOCATION_MODES.MAP) {
+      setFormValues((prev) => ({
+        ...prev,
+        location: {
+          ...prev.location,
+          mode: LOCATION_MODES.MAP,
+          latitude: null,
+          longitude: null,
+          accuracyMeters: null,
+          capturedAt: null,
+          animalLocationConfirmed: false,
+        },
+      }));
+      clearFieldErrors([
+        'locality',
+        'address',
+        'city',
+        'gpsCoordinates',
+        'mapCoordinates',
+        'animalLocationConfirmed',
+        'locationMode',
+      ]);
+      return;
+    }
+
+    setFormValues((prev) => {
+      const existingGps = prev.location.gpsReading;
+      return {
+        ...prev,
+        location: {
+          ...prev.location,
+          mode: LOCATION_MODES.GPS,
+          latitude: existingGps ? existingGps.latitude : null,
+          longitude: existingGps ? existingGps.longitude : null,
+          accuracyMeters: existingGps ? existingGps.accuracyMeters : null,
+          capturedAt: existingGps ? existingGps.capturedAt : null,
+          animalLocationConfirmed: false,
+        },
+      };
+    });
+    clearFieldErrors([
+      'locality',
+      'address',
+      'city',
+      'gpsCoordinates',
+      'mapCoordinates',
+      'animalLocationConfirmed',
+      'locationMode',
+    ]);
   }
 
   function handleCaptureGps() {
@@ -130,6 +177,12 @@ export default function RescueReportForm({ onSubmitted, onBackToRescue }) {
             longitude: captured.longitude,
             accuracyMeters: captured.accuracyMeters,
             capturedAt: captured.capturedAt,
+            gpsReading: {
+              latitude: captured.latitude,
+              longitude: captured.longitude,
+              accuracyMeters: captured.accuracyMeters,
+              capturedAt: captured.capturedAt,
+            },
             animalLocationConfirmed: false,
           },
         };
@@ -148,10 +201,67 @@ export default function RescueReportForm({ onSubmitted, onBackToRescue }) {
         longitude: null,
         accuracyMeters: null,
         capturedAt: null,
+        gpsReading: null,
         animalLocationConfirmed: false,
       },
     }));
     clearFieldErrors(['gpsCoordinates', 'animalLocationConfirmed']);
+  }
+
+  function handleSelectMapCoordinates(latitude, longitude) {
+    geolocation.cancelPendingRequest();
+    clearFieldErrors(['mapCoordinates', 'animalLocationConfirmed']);
+    setFormValues((prev) => ({
+      ...prev,
+      location: {
+        ...prev.location,
+        latitude,
+        longitude,
+        accuracyMeters: null,
+        capturedAt: null,
+        animalLocationConfirmed: false,
+      },
+    }));
+  }
+
+  function handleClearMapLocation() {
+    clearFieldErrors(['mapCoordinates', 'animalLocationConfirmed']);
+    setFormValues((prev) => ({
+      ...prev,
+      location: {
+        ...prev.location,
+        latitude: null,
+        longitude: null,
+        accuracyMeters: null,
+        capturedAt: null,
+        animalLocationConfirmed: false,
+      },
+    }));
+  }
+
+  function handleCaptureGpsReference(onSuccess) {
+    geolocation.requestLocation((captured) => {
+      setFormValues((prev) => {
+        if (prev.location.mode !== LOCATION_MODES.MAP) {
+          return prev;
+        }
+        return {
+          ...prev,
+          location: {
+            ...prev.location,
+            gpsReading: {
+              latitude: captured.latitude,
+              longitude: captured.longitude,
+              accuracyMeters: captured.accuracyMeters,
+              capturedAt: captured.capturedAt,
+            },
+          },
+        };
+      });
+      if (typeof onSuccess === 'function') {
+        onSuccess(captured);
+      }
+    });
   }
 
   function handleConfirmAnimalLocation(confirmed) {
@@ -279,6 +389,9 @@ export default function RescueReportForm({ onSubmitted, onBackToRescue }) {
           onLocationChange={handleLocationChange}
           onCaptureGps={handleCaptureGps}
           onClearGps={handleClearGps}
+          onSelectMapCoordinates={handleSelectMapCoordinates}
+          onClearMapLocation={handleClearMapLocation}
+          onCaptureGpsReference={handleCaptureGpsReference}
           onConfirmAnimalLocation={handleConfirmAnimalLocation}
         />
 

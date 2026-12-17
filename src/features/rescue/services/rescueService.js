@@ -18,6 +18,63 @@ function sanitizeText(value) {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+function normalizeGpsReading(reading) {
+  if (!reading || typeof reading !== 'object') return null;
+  return {
+    latitude: reading.latitude,
+    longitude: reading.longitude,
+    accuracyMeters: reading.accuracyMeters ?? null,
+    capturedAt: reading.capturedAt,
+  };
+}
+
+function buildNormalizedLocation(rawLocation) {
+  const mode = rawLocation?.mode || LOCATION_MODES.MANUAL;
+  const baseAddress = {
+    locality: sanitizeText(rawLocation?.locality),
+    address: sanitizeText(rawLocation?.address),
+    landmark: sanitizeText(rawLocation?.landmark),
+    city: sanitizeText(rawLocation?.city),
+  };
+
+  if (mode === LOCATION_MODES.GPS) {
+    return {
+      mode: LOCATION_MODES.GPS,
+      latitude: rawLocation.latitude,
+      longitude: rawLocation.longitude,
+      accuracyMeters: rawLocation.accuracyMeters ?? null,
+      capturedAt: rawLocation.capturedAt,
+      gpsReading: normalizeGpsReading(rawLocation.gpsReading),
+      ...baseAddress,
+      animalLocationConfirmed: Boolean(rawLocation?.animalLocationConfirmed),
+    };
+  }
+
+  if (mode === LOCATION_MODES.MAP) {
+    return {
+      mode: LOCATION_MODES.MAP,
+      latitude: rawLocation.latitude,
+      longitude: rawLocation.longitude,
+      accuracyMeters: null,
+      capturedAt: null,
+      gpsReading: normalizeGpsReading(rawLocation.gpsReading),
+      ...baseAddress,
+      animalLocationConfirmed: Boolean(rawLocation?.animalLocationConfirmed),
+    };
+  }
+
+  return {
+    mode: LOCATION_MODES.MANUAL,
+    latitude: null,
+    longitude: null,
+    accuracyMeters: null,
+    capturedAt: null,
+    gpsReading: null,
+    ...baseAddress,
+    animalLocationConfirmed: false,
+  };
+}
+
 /**
  * Simulates submitting an animal rescue request asynchronously.
  * Designed with an async contract so a real HTTP client can replace this later.
@@ -47,9 +104,6 @@ export async function createRescueRequest(data) {
       }))
     : [];
 
-  const locationMode = data.location?.mode || LOCATION_MODES.MANUAL;
-  const isGpsMode = locationMode === LOCATION_MODES.GPS;
-
   const rescueRecord = {
     rescueId: generateRescueId(),
     reporterUserId: null,
@@ -61,18 +115,7 @@ export async function createRescueRequest(data) {
     additionalObservations: sanitizeText(data.additionalObservations),
     urgency: sanitizeText(data.urgency),
     photos: safePhotos,
-    location: {
-      mode: locationMode,
-      latitude: isGpsMode ? data.location.latitude : null,
-      longitude: isGpsMode ? data.location.longitude : null,
-      accuracyMeters: isGpsMode ? (data.location.accuracyMeters ?? null) : null,
-      capturedAt: isGpsMode ? data.location.capturedAt : null,
-      locality: sanitizeText(data.location?.locality),
-      address: sanitizeText(data.location?.address),
-      landmark: sanitizeText(data.location?.landmark),
-      city: sanitizeText(data.location?.city),
-      animalLocationConfirmed: isGpsMode ? Boolean(data.location?.animalLocationConfirmed) : false,
-    },
+    location: buildNormalizedLocation(data.location),
     reporterContact: {
       name: sanitizeText(data.reporterContact?.name),
       phone: sanitizeText(data.reporterContact?.phone),

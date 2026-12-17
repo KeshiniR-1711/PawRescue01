@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
@@ -7,69 +7,13 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import PageContainer from '../../../components/common/PageContainer';
-import RescueConfirmation from '../components/RescueConfirmation';
-import RescueReportForm from '../components/RescueReportForm';
+import { ROUTES } from '../../../routes/routePaths';
 import {
   HOW_IT_WORKS_STEPS,
   SAFETY_GUIDELINES,
 } from '../data/rescueConstants';
 
 export default function RescuePage() {
-  const [activeView, setActiveView] = useState('landing');
-  const [latestSubmission, setLatestSubmission] = useState(null);
-  const [formSessionKey, setFormSessionKey] = useState(0);
-
-  function openReportForm() {
-    setActiveView('report');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function handleSubmitted(confirmation) {
-    setLatestSubmission(confirmation);
-    setActiveView('confirmation');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function handleReturnToLanding() {
-    setActiveView('landing');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function handleSubmitAnother() {
-    setLatestSubmission(null);
-    setFormSessionKey((prev) => prev + 1);
-    setActiveView('report');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  if (activeView === 'report') {
-    return (
-      <section className="py-10 sm:py-14">
-        <PageContainer>
-          <RescueReportForm
-            key={formSessionKey}
-            onSubmitted={handleSubmitted}
-            onBackToRescue={handleReturnToLanding}
-          />
-        </PageContainer>
-      </section>
-    );
-  }
-
-  if (activeView === 'confirmation' && latestSubmission) {
-    return (
-      <section className="py-10 sm:py-14">
-        <PageContainer>
-          <RescueConfirmation
-            submission={latestSubmission}
-            onReturnToRescue={handleReturnToLanding}
-            onSubmitAnother={handleSubmitAnother}
-          />
-        </PageContainer>
-      </section>
-    );
-  }
-
   return (
     <div className="py-10 sm:py-14">
       <PageContainer className="space-y-10">
@@ -77,7 +21,7 @@ export default function RescuePage() {
           <div className="flex items-start gap-3">
             <Info className="mt-0.5 h-5 w-5 shrink-0 text-pine" aria-hidden="true" />
             <p className="leading-relaxed">
-              <strong>Platform in active development:</strong> This Milestone 1 rescue experience
+              <strong>Platform in active development:</strong> This rescue reporting experience
               demonstrates frontend reporting only. Submitting a request does not alert real NGOs,
               shelters, or emergency responders.
             </p>
@@ -102,16 +46,15 @@ export default function RescuePage() {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={openReportForm}
+              <Link
+                to={ROUTES.RESCUE_REPORT}
                 className="inline-flex items-center gap-2 rounded-xl bg-pine px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-pine-dark focus:outline-none focus:ring-2 focus:ring-amber focus:ring-offset-2"
               >
                 <span>Report an Animal</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+              </Link>
               <span className="text-xs font-medium text-muted">
-                Simulated workflow · GPS or manual location · Client-side photo preview
+                Simulated workflow · GPS, map or manual location · Client-side photo preview
               </span>
             </div>
           </div>
@@ -156,7 +99,8 @@ export default function RescuePage() {
               </li>
               <li>
                 <strong className="text-ink">Provide clear landmarks:</strong> Specific street
-                names and nearby landmarks help rescue teams find the spot faster.
+                names, GPS coordinates, or an adjusted map pin help rescue teams find the spot
+                faster.
               </li>
               <li>
                 <strong className="text-ink">Real emergencies today:</strong> Until live NGO
