@@ -111,7 +111,7 @@ export default function RescuePage() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
               <span className="text-xs font-medium text-muted">
-                Simulated workflow · Manual location · Client-side photo preview
+                Simulated workflow · GPS or manual location · Client-side photo preview
               </span>
             </div>
           </div>

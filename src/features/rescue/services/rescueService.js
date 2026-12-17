@@ -1,3 +1,4 @@
+import { LOCATION_MODES } from '../data/rescueConstants';
 import { validateRescueForm } from '../utils/rescueValidation';
 
 const MOCK_SUBMISSION_DELAY_MS = 650;
@@ -46,6 +47,9 @@ export async function createRescueRequest(data) {
       }))
     : [];
 
+  const locationMode = data.location?.mode || LOCATION_MODES.MANUAL;
+  const isGpsMode = locationMode === LOCATION_MODES.GPS;
+
   const rescueRecord = {
     rescueId: generateRescueId(),
     reporterUserId: null,
@@ -58,13 +62,16 @@ export async function createRescueRequest(data) {
     urgency: sanitizeText(data.urgency),
     photos: safePhotos,
     location: {
-      mode: 'manual',
-      latitude: null,
-      longitude: null,
+      mode: locationMode,
+      latitude: isGpsMode ? data.location.latitude : null,
+      longitude: isGpsMode ? data.location.longitude : null,
+      accuracyMeters: isGpsMode ? (data.location.accuracyMeters ?? null) : null,
+      capturedAt: isGpsMode ? data.location.capturedAt : null,
       locality: sanitizeText(data.location?.locality),
       address: sanitizeText(data.location?.address),
       landmark: sanitizeText(data.location?.landmark),
       city: sanitizeText(data.location?.city),
+      animalLocationConfirmed: isGpsMode ? Boolean(data.location?.animalLocationConfirmed) : false,
     },
     reporterContact: {
       name: sanitizeText(data.reporterContact?.name),

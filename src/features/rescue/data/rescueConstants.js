@@ -52,6 +52,26 @@ export const TEXT_LIMITS = {
   reporterNameMax: 80,
 };
 
+export const LOCATION_MODES = {
+  MANUAL: 'manual',
+  GPS: 'gps',
+};
+
+export const GPS_CAPTURE_OPTIONS = {
+  enableHighAccuracy: true,
+  timeout: 15000,
+  maximumAge: 0,
+};
+
+export const GPS_POOR_ACCURACY_THRESHOLD_METERS = 100;
+
+export const COORDINATE_BOUNDS = {
+  minLatitude: -90,
+  maxLatitude: 90,
+  minLongitude: -180,
+  maxLongitude: 180,
+};
+
 export const HOW_IT_WORKS_STEPS = [
   {
     step: '01',
@@ -63,7 +83,7 @@ export const HOW_IT_WORKS_STEPS = [
     step: '02',
     title: 'Attach Photos & Location',
     description:
-      'Add up to 3 clear photos (previewed locally only) and enter the locality, street, landmark, and city.',
+      'Add up to 3 clear photos (previewed locally only) and provide location manually or via GPS capture.',
   },
   {
     step: '03',

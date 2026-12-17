@@ -1,5 +1,7 @@
 import {
   CONDITION_OPTIONS,
+  COORDINATE_BOUNDS,
+  LOCATION_MODES,
   PHOTO_CONSTRAINTS,
   SPECIES_OPTIONS,
   TEXT_LIMITS,
@@ -7,8 +9,39 @@ import {
 } from '../data/rescueConstants';
 
 const VALID_URGENCY_VALUES = new Set(URGENCY_OPTIONS.map((option) => option.value));
+const VALID_LOCATION_MODES = new Set(Object.values(LOCATION_MODES));
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_ALLOWED_CHARS_PATTERN = /^[0-9+\-()\s]+$/;
+
+export function isValidLatitude(value) {
+  return (
+    typeof value === 'number' &&
+    Number.isFinite(value) &&
+    value >= COORDINATE_BOUNDS.minLatitude &&
+    value <= COORDINATE_BOUNDS.maxLatitude
+  );
+}
+
+export function isValidLongitude(value) {
+  return (
+    typeof value === 'number' &&
+    Number.isFinite(value) &&
+    value >= COORDINATE_BOUNDS.minLongitude &&
+    value <= COORDINATE_BOUNDS.maxLongitude
+  );
+}
+
+export function isValidAccuracy(value) {
+  return (
+    value === null ||
+    value === undefined ||
+    (typeof value === 'number' && Number.isFinite(value) && value >= 0)
+  );
+}
+
+export function isValidIsoTimestamp(value) {
+  return typeof value === 'string' && value.trim().length > 0 && !Number.isNaN(Date.parse(value));
+}
 
 /**
  * Validates a single selected image file against format and size constraints.
@@ -108,29 +141,67 @@ export function validateRescueForm(values) {
     }
   }
 
-  const locality = (safeValues.location?.locality || '').trim();
-  if (!locality) {
-    errors.locality = 'Please enter the area or locality.';
-  } else if (locality.length > TEXT_LIMITS.locationFieldMax) {
+  const location = safeValues.location && typeof safeValues.location === 'object'
+    ? safeValues.location
+    : {};
+  const locationMode = location.mode || LOCATION_MODES.MANUAL;
+
+  const locality = (location.locality || '').trim();
+  const address = (location.address || '').trim();
+  const landmark = (location.landmark || '').trim();
+  const city = (location.city || '').trim();
+
+  if (!VALID_LOCATION_MODES.has(locationMode)) {
+    errors.locationMode = 'Please select a valid location reporting method.';
+  } else if (locationMode === LOCATION_MODES.GPS) {
+    if (!isValidLatitude(location.latitude) || !isValidLongitude(location.longitude)) {
+      errors.gpsCoordinates =
+        'Please capture valid GPS coordinates or switch to manual location entry.';
+    } else if (!isValidAccuracy(location.accuracyMeters)) {
+      errors.gpsCoordinates =
+        'Captured GPS accuracy must be a valid non-negative number.';
+    } else if (!isValidIsoTimestamp(location.capturedAt)) {
+      errors.gpsCoordinates =
+        'Captured GPS timestamp is invalid. Please capture location again.';
+    }
+
+    if (!location.animalLocationConfirmed) {
+      errors.animalLocationConfirmed =
+        "Please confirm that the captured GPS coordinates represent the animal's location.";
+    }
+  } else {
+    const hasStaleGpsData = [
+      location.latitude,
+      location.longitude,
+      location.accuracyMeters,
+      location.capturedAt,
+    ].some((val) => val !== null && val !== undefined);
+
+    if (hasStaleGpsData) {
+      errors.gpsCoordinates = 'Manual location mode must not retain GPS coordinate data.';
+    }
+
+    if (!locality) {
+      errors.locality = 'Please enter the area or locality.';
+    }
+    if (!address) {
+      errors.address = 'Please enter a street or approximate address.';
+    }
+    if (!city) {
+      errors.city = 'Please enter the city.';
+    }
+  }
+
+  if (locality.length > TEXT_LIMITS.locationFieldMax) {
     errors.locality = `Area or locality must not exceed ${TEXT_LIMITS.locationFieldMax} characters.`;
   }
-
-  const address = (safeValues.location?.address || '').trim();
-  if (!address) {
-    errors.address = 'Please enter a street or approximate address.';
-  } else if (address.length > TEXT_LIMITS.locationFieldMax) {
+  if (address.length > TEXT_LIMITS.locationFieldMax) {
     errors.address = `Address must not exceed ${TEXT_LIMITS.locationFieldMax} characters.`;
   }
-
-  const landmark = (safeValues.location?.landmark || '').trim();
   if (landmark.length > TEXT_LIMITS.locationFieldMax) {
     errors.landmark = `Landmark must not exceed ${TEXT_LIMITS.locationFieldMax} characters.`;
   }
-
-  const city = (safeValues.location?.city || '').trim();
-  if (!city) {
-    errors.city = 'Please enter the city.';
-  } else if (city.length > TEXT_LIMITS.locationFieldMax) {
+  if (city.length > TEXT_LIMITS.locationFieldMax) {
     errors.city = `City must not exceed ${TEXT_LIMITS.locationFieldMax} characters.`;
   }
 

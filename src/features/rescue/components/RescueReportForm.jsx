@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { AlertCircle, ArrowLeft, Loader2, Send } from 'lucide-react';
+import { LOCATION_MODES } from '../data/rescueConstants';
+import { useGeolocation } from '../hooks/useGeolocation';
 import { createRescueRequest } from '../services/rescueService';
 import { validateRescueForm } from '../utils/rescueValidation';
 import AnimalDetailsSection from './AnimalDetailsSection';
@@ -17,10 +19,16 @@ function createInitialFormState() {
     urgency: '',
     photos: [],
     location: {
+      mode: LOCATION_MODES.MANUAL,
+      latitude: null,
+      longitude: null,
+      accuracyMeters: null,
+      capturedAt: null,
       locality: '',
       address: '',
       landmark: '',
       city: '',
+      animalLocationConfirmed: false,
     },
     reporterContact: {
       name: '',
@@ -36,14 +44,24 @@ export default function RescueReportForm({ onSubmitted, onBackToRescue }) {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const geolocation = useGeolocation();
+
+  function clearFieldErrors(errorKeys) {
+    setErrors((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const key of errorKeys) {
+        if (next[key]) {
+          delete next[key];
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }
 
   function clearFieldError(errorKey) {
-    setErrors((prev) => {
-      if (!prev[errorKey]) return prev;
-      const next = { ...prev };
-      delete next[errorKey];
-      return next;
-    });
+    clearFieldErrors([errorKey]);
   }
 
   function handleFieldChange(field, value) {
@@ -57,6 +75,91 @@ export default function RescueReportForm({ onSubmitted, onBackToRescue }) {
       location: { ...prev.location, [field]: value },
     }));
     clearFieldError(field);
+  }
+
+  function handleLocationModeChange(nextMode) {
+    if (nextMode === formValues.location.mode) return;
+
+    geolocation.cancelPendingRequest();
+    geolocation.clearError();
+
+    if (nextMode === LOCATION_MODES.MANUAL) {
+      setFormValues((prev) => ({
+        ...prev,
+        location: {
+          ...prev.location,
+          mode: LOCATION_MODES.MANUAL,
+          latitude: null,
+          longitude: null,
+          accuracyMeters: null,
+          capturedAt: null,
+          animalLocationConfirmed: false,
+        },
+      }));
+      clearFieldErrors(['gpsCoordinates', 'animalLocationConfirmed', 'locationMode']);
+      return;
+    }
+
+    setFormValues((prev) => ({
+      ...prev,
+      location: {
+        ...prev.location,
+        mode: LOCATION_MODES.GPS,
+        animalLocationConfirmed: false,
+      },
+    }));
+    clearFieldErrors(['locality', 'address', 'city', 'locationMode']);
+  }
+
+  function handleCaptureGps() {
+    clearFieldErrors(['gpsCoordinates', 'animalLocationConfirmed']);
+    setFormValues((prev) => ({
+      ...prev,
+      location: { ...prev.location, animalLocationConfirmed: false },
+    }));
+    geolocation.requestLocation((captured) => {
+      setFormValues((prev) => {
+        if (prev.location.mode !== LOCATION_MODES.GPS) {
+          return prev;
+        }
+        return {
+          ...prev,
+          location: {
+            ...prev.location,
+            latitude: captured.latitude,
+            longitude: captured.longitude,
+            accuracyMeters: captured.accuracyMeters,
+            capturedAt: captured.capturedAt,
+            animalLocationConfirmed: false,
+          },
+        };
+      });
+    });
+  }
+
+  function handleClearGps() {
+    geolocation.cancelPendingRequest();
+    geolocation.clearError();
+    setFormValues((prev) => ({
+      ...prev,
+      location: {
+        ...prev.location,
+        latitude: null,
+        longitude: null,
+        accuracyMeters: null,
+        capturedAt: null,
+        animalLocationConfirmed: false,
+      },
+    }));
+    clearFieldErrors(['gpsCoordinates', 'animalLocationConfirmed']);
+  }
+
+  function handleConfirmAnimalLocation(confirmed) {
+    setFormValues((prev) => ({
+      ...prev,
+      location: { ...prev.location, animalLocationConfirmed: confirmed },
+    }));
+    clearFieldError('animalLocationConfirmed');
   }
 
   function handleContactChange(field, value) {
@@ -170,8 +273,13 @@ export default function RescueReportForm({ onSubmitted, onBackToRescue }) {
 
         <ManualLocationSection
           location={formValues.location}
+          geolocation={geolocation}
           errors={errors}
+          onModeChange={handleLocationModeChange}
           onLocationChange={handleLocationChange}
+          onCaptureGps={handleCaptureGps}
+          onClearGps={handleClearGps}
+          onConfirmAnimalLocation={handleConfirmAnimalLocation}
         />
 
         <ReporterDetailsSection

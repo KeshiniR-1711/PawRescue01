@@ -1,5 +1,6 @@
 import { CheckCircle2, Info, PlusCircle, RotateCcw } from 'lucide-react';
 import { formatShortDate } from '../../../utils/formatters';
+import { LOCATION_MODES } from '../data/rescueConstants';
 
 function formatSubmissionDateTime(isoString) {
   if (!isoString) return '';
@@ -15,12 +16,28 @@ function formatSubmissionDateTime(isoString) {
   return `${formattedDate} at ${formattedTime}`;
 }
 
+function buildManualLocationSummary(location) {
+  if (!location) return 'Not provided';
+  const parts = [location.address, location.locality, location.city].filter(Boolean);
+  const summary = parts.join(', ');
+  if (location.landmark) {
+    return summary ? `${summary} (Landmark: ${location.landmark})` : location.landmark;
+  }
+  return summary || 'Not provided';
+}
+
 export default function RescueConfirmation({
   submission,
   onReturnToRescue,
   onSubmitAnother,
 }) {
   if (!submission) return null;
+
+  const location = submission.location || {};
+  const isGpsLocation = location.mode === LOCATION_MODES.GPS;
+  const hasManualNotes = Boolean(
+    location.address || location.locality || location.city || location.landmark,
+  );
 
   return (
     <div className="mx-auto max-w-2xl rounded-2xl border border-sage/30 bg-white p-6 shadow-sm sm:p-10">
@@ -88,6 +105,57 @@ export default function RescueConfirmation({
           </dt>
           <dd className="mt-1 font-semibold text-pine">Reported</dd>
         </div>
+
+        <div className="sm:col-span-2 border-t border-sage/15 pt-3">
+          <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
+            Location Reporting Method
+          </dt>
+          <dd className="mt-1 font-semibold text-ink">
+            {isGpsLocation ? 'GPS-assisted location' : 'Manual location'}
+          </dd>
+        </div>
+
+        {isGpsLocation ? (
+          <>
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
+                Submitted Coordinates
+              </dt>
+              <dd className="mt-1 font-mono text-xs font-bold text-pine">
+                {typeof location.latitude === 'number' && typeof location.longitude === 'number'
+                  ? `${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}`
+                  : 'Not available'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
+                Estimated Accuracy
+              </dt>
+              <dd className="mt-1 font-mono text-xs font-bold text-ink">
+                {typeof location.accuracyMeters === 'number'
+                  ? `±${location.accuracyMeters} m`
+                  : 'Unavailable'}
+              </dd>
+            </div>
+            {hasManualNotes && (
+              <div className="sm:col-span-2">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  Additional Address Notes
+                </dt>
+                <dd className="mt-1 text-ink">{buildManualLocationSummary(location)}</dd>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="sm:col-span-2">
+            <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
+              Location Summary
+            </dt>
+            <dd className="mt-1 font-medium text-ink">
+              {buildManualLocationSummary(location)}
+            </dd>
+          </div>
+        )}
       </dl>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
