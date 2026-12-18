@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { AlertCircle, ArrowLeft, Loader2, Send } from 'lucide-react';
-import { LOCATION_MODES } from '../data/rescueConstants';
+import { DEFAULT_SEARCH_RADIUS_KM, LOCATION_MODES } from '../data/rescueConstants';
 import { useGeolocation } from '../hooks/useGeolocation';
+import { useNgoDiscovery } from '../hooks/useNgoDiscovery';
 import { createRescueRequest } from '../services/rescueService';
 import { validateRescueForm } from '../utils/rescueValidation';
 import AnimalDetailsSection from './AnimalDetailsSection';
 import ManualLocationSection from './ManualLocationSection';
+import NgoDiscoverySection from './NgoDiscoverySection';
 import PhotoUploadField from './PhotoUploadField';
 import ReporterDetailsSection from './ReporterDetailsSection';
 import UrgencySelector from './UrgencySelector';
@@ -45,7 +47,15 @@ export default function RescueReportForm({ onSubmitted, onBackToRescue }) {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [searchRadiusKm, setSearchRadiusKm] = useState(DEFAULT_SEARCH_RADIUS_KM);
   const geolocation = useGeolocation();
+  const ngoDiscovery = useNgoDiscovery({
+    animalLocation: formValues.location,
+    species: formValues.species,
+    condition: formValues.condition,
+    urgency: formValues.urgency,
+    radiusKm: searchRadiusKm,
+  });
 
   function clearFieldErrors(errorKeys) {
     setErrors((prev) => {
@@ -393,6 +403,16 @@ export default function RescueReportForm({ onSubmitted, onBackToRescue }) {
           onClearMapLocation={handleClearMapLocation}
           onCaptureGpsReference={handleCaptureGpsReference}
           onConfirmAnimalLocation={handleConfirmAnimalLocation}
+        />
+
+        <NgoDiscoverySection
+          animalLocation={formValues.location}
+          species={formValues.species}
+          condition={formValues.condition}
+          urgency={formValues.urgency}
+          radiusKm={searchRadiusKm}
+          onRadiusChange={setSearchRadiusKm}
+          discovery={ngoDiscovery}
         />
 
         <ReporterDetailsSection

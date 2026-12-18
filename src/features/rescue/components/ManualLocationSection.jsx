@@ -1,10 +1,13 @@
+import { lazy } from 'react';
 import { Crosshair, Map as MapIcon, MapPin } from 'lucide-react';
 import { cn } from '../../../utils/cn';
 import { LOCATION_MODES, TEXT_LIMITS } from '../data/rescueConstants';
 import { getFieldControlClasses } from '../utils/rescueValidation';
 import FormField from './FormField';
 import GpsLocationSection from './GpsLocationSection';
-import RescueLocationMap from './RescueLocationMap';
+import { LazyMapBoundary } from './NgoDiscoveryState';
+
+const RescueLocationMap = lazy(() => import('./RescueLocationMap'));
 
 export default function ManualLocationSection({
   location,
@@ -112,16 +115,28 @@ export default function ManualLocationSection({
       )}
 
       {isMapMode && (
-        <RescueLocationMap
-          location={location}
-          geolocation={geolocation}
-          errors={errors}
-          onSelectMapCoordinates={onSelectMapCoordinates}
-          onClearMapLocation={onClearMapLocation}
-          onConfirmAnimalLocation={onConfirmAnimalLocation}
-          onCaptureGpsReference={onCaptureGpsReference}
-          onSwitchToManual={() => onModeChange(LOCATION_MODES.MANUAL)}
-        />
+        <LazyMapBoundary
+          errorTitle="Interactive animal map failed to load."
+          errorMessage="You can retry loading the map or enter the location details manually."
+          fallbackLabel="Enter location manually"
+          onFallback={() => onModeChange(LOCATION_MODES.MANUAL)}
+          fallback={
+            <div className="mt-5 rounded-xl border border-sage/25 bg-cream/50 p-6 text-center text-xs text-muted">
+              Loading interactive map controls...
+            </div>
+          }
+        >
+          <RescueLocationMap
+            location={location}
+            geolocation={geolocation}
+            errors={errors}
+            onSelectMapCoordinates={onSelectMapCoordinates}
+            onClearMapLocation={onClearMapLocation}
+            onConfirmAnimalLocation={onConfirmAnimalLocation}
+            onCaptureGpsReference={onCaptureGpsReference}
+            onSwitchToManual={() => onModeChange(LOCATION_MODES.MANUAL)}
+          />
+        </LazyMapBoundary>
       )}
 
       <div className="mt-6 border-t border-sage/15 pt-5">
