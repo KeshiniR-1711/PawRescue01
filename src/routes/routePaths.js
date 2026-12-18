@@ -1,6 +1,7 @@
 export const ROUTES = {
   HOME: '/',
   RESCUE: '/rescue',
+  RESCUE_REPORT: '/rescue/report',
   ADOPTION: '/adoption',
 };
 
