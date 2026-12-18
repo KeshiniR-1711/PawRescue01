@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import MainLayout from '../components/layout/MainLayout';
-import AdoptionPage from '../features/adoption/pages/AdoptionPage';
+import { AdoptionPage, AnimalProfilePage } from '../features/adoption';
 import { ReportAnimalPage, RescuePage } from '../features/rescue';
 import HomePage from '../pages/HomePage';
 import NotFoundPage from '../pages/NotFoundPage';
@@ -14,6 +14,7 @@ export default function AppRoutes() {
         <Route path={ROUTES.RESCUE} element={<RescuePage />} />
         <Route path={ROUTES.RESCUE_REPORT} element={<ReportAnimalPage />} />
         <Route path={ROUTES.ADOPTION} element={<AdoptionPage />} />
+        <Route path={ROUTES.ADOPTION_DETAIL} element={<AnimalProfilePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
