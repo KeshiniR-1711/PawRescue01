@@ -88,6 +88,47 @@ export const COORDINATE_BOUNDS = {
   maxLongitude: 180,
 };
 
+export const EARTH_RADIUS_KM = 6371;
+
+export const SEARCH_RADIUS_OPTIONS_KM = [5, 10, 25, 50];
+
+export const DEFAULT_SEARCH_RADIUS_KM = 10;
+
+export const MAX_SEARCH_RADIUS_KM = 50;
+
+export const NGO_AVAILABILITY_STATUSES = {
+  AVAILABLE: 'available',
+  LIMITED: 'limited',
+  UNAVAILABLE: 'unavailable',
+  UNKNOWN: 'unknown',
+};
+
+export const RESCUE_TYPE_CODES = {
+  INJURY_TRAUMA: 'injury_trauma',
+  MEDICAL_CARE: 'medical_care',
+  ABANDONED_CARE: 'abandoned_care',
+  TRAP_EXTRACTION: 'trap_extraction',
+  DISTRESS_BEHAVIORAL: 'distress_behavioral',
+  GENERAL_RESCUE: 'general_rescue',
+};
+
+export const CONDITION_TO_RESCUE_TYPE = {
+  Injured: RESCUE_TYPE_CODES.INJURY_TRAUMA,
+  Sick: RESCUE_TYPE_CODES.MEDICAL_CARE,
+  Abandoned: RESCUE_TYPE_CODES.ABANDONED_CARE,
+  Trapped: RESCUE_TYPE_CODES.TRAP_EXTRACTION,
+  Distressed: RESCUE_TYPE_CODES.DISTRESS_BEHAVIORAL,
+  Other: RESCUE_TYPE_CODES.GENERAL_RESCUE,
+};
+
+export const DISCOVERY_RESULT_STATUSES = {
+  MATCHES_FOUND: 'matches_found',
+  NO_MATCHES: 'no_matches',
+  COORDINATES_REQUIRED: 'coordinates_required',
+  LOCATION_UNCONFIRMED: 'location_unconfirmed',
+  INVALID_PARAMETERS: 'invalid_parameters',
+};
+
 export const HOW_IT_WORKS_STEPS = [
   {
     step: '01',
