@@ -84,11 +84,33 @@ export const ANIMAL_ILLUSTRATIONS = {
     accent: '#DDA66C',
     silhouette: DOG_SILHOUETTE('#DDA66C', '#C98241'),
   }),
+  goldenDogPark: buildCardIllustration({
+    bgTop: '#F7F3E8',
+    bgBottom: '#DDEBE0',
+    accent: '#234C36',
+    silhouette: `
+      <g>
+        <path d="M0 320 Q180 285 360 315 T640 300 L640 420 L0 420 Z" fill="#789B78" opacity="0.28" />
+        ${DOG_SILHOUETTE('#E2B078', '#B87639')}
+      </g>
+    `,
+  }),
   creamCat: buildCardIllustration({
     bgTop: '#F7F3E8',
     bgBottom: '#EAF2EC',
     accent: '#789B78',
     silhouette: CAT_SILHOUETTE('#E7D5BA', '#DDA66C'),
+  }),
+  creamCatSunlit: buildCardIllustration({
+    bgTop: '#EAF2EC',
+    bgBottom: '#F9EEDB',
+    accent: '#E39D5C',
+    silhouette: `
+      <g>
+        <rect x="44" y="44" width="130" height="160" rx="16" fill="#FFFFFF" opacity="0.55" />
+        ${CAT_SILHOUETTE('#DFC9AA', '#C98241')}
+      </g>
+    `,
   }),
   hollandLop: buildCardIllustration({
     bgTop: '#EAF2EC',

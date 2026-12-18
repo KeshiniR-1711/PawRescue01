@@ -17,7 +17,7 @@ export const MOCK_ANIMALS = [
     age: 2,
     ageUnit: AGE_UNIT.YEARS,
     gender: ANIMAL_GENDER.MALE,
-    photos: [ANIMAL_ILLUSTRATIONS.goldenDog],
+    photos: [ANIMAL_ILLUSTRATIONS.goldenDog, ANIMAL_ILLUSTRATIONS.goldenDogPark],
     description:
       'Friendly, affectionate young dog rescued near a neighborhood park and fully rehabilitated in foster care.',
     healthStatus: HEALTH_STATUS.RECOVERED,
@@ -39,7 +39,7 @@ export const MOCK_ANIMALS = [
     age: 8,
     ageUnit: AGE_UNIT.MONTHS,
     gender: ANIMAL_GENDER.FEMALE,
-    photos: [ANIMAL_ILLUSTRATIONS.creamCat],
+    photos: [ANIMAL_ILLUSTRATIONS.creamCat, ANIMAL_ILLUSTRATIONS.creamCatSunlit],
     description:
       'Playful kitten raised under shelter care who enjoys sunny windowsills and gentle interactive toys.',
     healthStatus: HEALTH_STATUS.STABLE,

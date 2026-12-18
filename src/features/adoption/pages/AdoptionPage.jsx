@@ -1,9 +1,7 @@
-import { useState } from 'react';
 import PageContainer from '../../../components/common/PageContainer';
 import AdoptionFilters from '../components/AdoptionFilters';
 import AdoptionHero from '../components/AdoptionHero';
 import AdoptionListingGrid from '../components/AdoptionListingGrid';
-import ListingPreviewModal from '../components/ListingPreviewModal';
 import { useAdoptionListings } from '../hooks/useAdoptionListings';
 
 export default function AdoptionPage() {
@@ -18,8 +16,6 @@ export default function AdoptionPage() {
     resetFilters,
     refetch,
   } = useAdoptionListings();
-
-  const [selectedListing, setSelectedListing] = useState(null);
 
   return (
     <div className="pb-14">
@@ -41,14 +37,8 @@ export default function AdoptionPage() {
           activeFilterCount={activeFilterCount}
           onRetry={refetch}
           onResetFilters={resetFilters}
-          onViewProfile={setSelectedListing}
         />
       </PageContainer>
-
-      <ListingPreviewModal
-        listing={selectedListing}
-        onClose={() => setSelectedListing(null)}
-      />
     </div>
   );
 }

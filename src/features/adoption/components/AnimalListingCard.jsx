@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Building2,
   Heart,
@@ -19,7 +20,7 @@ import {
   getStatusLabel,
 } from '../data/adoptionConstants';
 
-export default function AnimalListingCard({ listing, onViewProfile }) {
+export default function AnimalListingCard({ listing }) {
   const { animal, ngo } = listing;
   const primaryPhoto = Array.isArray(animal.photos) && animal.photos.length > 0 ? animal.photos[0] : null;
   const [hasImageError, setHasImageError] = useState(false);
@@ -141,13 +142,12 @@ export default function AnimalListingCard({ listing, onViewProfile }) {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onViewProfile(listing)}
+          <Link
+            to={`/adoption/${listing.listingId}`}
             className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-pine px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-pine-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine"
           >
             View Profile
-          </button>
+          </Link>
         </div>
       </div>
     </article>

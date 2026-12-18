@@ -31,7 +31,6 @@ export default function AdoptionListingGrid({
   activeFilterCount,
   onRetry,
   onResetFilters,
-  onViewProfile,
 }) {
   return (
     <section id="adoption-listings" aria-label="Adoptable animals">
@@ -92,7 +91,6 @@ export default function AdoptionListingGrid({
             <AnimalListingCard
               key={listing.listingId}
               listing={listing}
-              onViewProfile={onViewProfile}
             />
           ))}
         </div>

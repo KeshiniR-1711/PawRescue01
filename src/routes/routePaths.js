@@ -3,6 +3,7 @@ export const ROUTES = {
   RESCUE: '/rescue',
   RESCUE_REPORT: '/rescue/report',
   ADOPTION: '/adoption',
+  ADOPTION_DETAIL: '/adoption/:listingId',
 };
 
 export const NAV_LINKS = [

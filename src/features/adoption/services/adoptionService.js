@@ -6,11 +6,21 @@ import {
 import { MOCK_ADOPTION_LISTINGS } from '../data/mockAdoptionListings';
 import { MOCK_ANIMALS } from '../data/mockAnimals';
 import { MOCK_NGOS } from '../data/mockNgos';
+import { MOCK_RESCUE_SUMMARIES } from '../data/mockRescueSummaries';
 
 const SIMULATED_DELAY_MS = 160;
 
+const PUBLIC_PROFILE_STATUSES = new Set([
+  ADOPTION_LISTING_STATUS.AVAILABLE,
+  ADOPTION_LISTING_STATUS.RESERVED,
+  ADOPTION_LISTING_STATUS.ADOPTED,
+]);
+
 const ANIMAL_BY_ID = new Map(MOCK_ANIMALS.map((animal) => [animal.animalId, animal]));
 const NGO_BY_ID = new Map(MOCK_NGOS.map((ngo) => [ngo.ngoId, ngo]));
+const LISTING_BY_ID = new Map(
+  MOCK_ADOPTION_LISTINGS.map((listing) => [listing.listingId, listing]),
+);
 
 function wait(ms) {
   return new Promise((resolve) => {
@@ -76,7 +86,7 @@ function matchesSearchQuery(item, query) {
 
 /**
  * Joins AdoptionListing records with referenced Animal and NGO records and
- * enforces public visibility rules (available listing + eligible animal).
+ * enforces public catalog visibility rules (available listing + eligible animal).
  */
 function getPublicJoinedListings() {
   return MOCK_ADOPTION_LISTINGS.reduce((acc, listing) => {
@@ -184,5 +194,55 @@ export async function getAdoptionFilterOptions() {
     breeds: Array.from(breedSet).sort((a, b) => a.localeCompare(b)),
     locations: Array.from(locationSet).sort((a, b) => a.localeCompare(b)),
     ngos: Array.from(ngoMap.values()).sort((a, b) => a.name.localeCompare(b.name)),
+  };
+}
+
+/**
+ * Fetches a raw Animal contract record by animalId.
+ * @param {string} animalId
+ * @returns {Promise<Object|null>}
+ */
+export async function getAnimalDetails(animalId) {
+  await wait(80);
+  if (!animalId || typeof animalId !== 'string') return null;
+  return ANIMAL_BY_ID.get(animalId) ?? null;
+}
+
+/**
+ * Fetches a single publicly viewable adoption listing joined with Animal, NGO,
+ * and optional rescue summary context. Excludes drafts, withdrawn listings,
+ * and animals that are not adoption-eligible.
+ * @param {string} listingId
+ * @returns {Promise<Object|null>}
+ */
+export async function getAdoptionListing(listingId) {
+  await wait(SIMULATED_DELAY_MS);
+
+  if (!listingId || typeof listingId !== 'string') return null;
+
+  const listing = LISTING_BY_ID.get(listingId);
+  if (!listing || !PUBLIC_PROFILE_STATUSES.has(listing.status)) {
+    return null;
+  }
+
+  const animal = ANIMAL_BY_ID.get(listing.animalId);
+  if (!animal || animal.adoptionEligibilityStatus !== ADOPTION_ELIGIBILITY_STATUS.ELIGIBLE) {
+    return null;
+  }
+
+  const ngo = NGO_BY_ID.get(listing.ngoId ?? animal.ngoId);
+  if (!ngo) {
+    return null;
+  }
+
+  const rescueSummary = animal.rescueId
+    ? (MOCK_RESCUE_SUMMARIES[animal.rescueId] ?? null)
+    : null;
+
+  return {
+    ...listing,
+    animal,
+    ngo,
+    rescueSummary,
   };
 }
